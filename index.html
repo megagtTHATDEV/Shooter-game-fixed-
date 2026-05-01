@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>VR Shooter</title>
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+</head>
+<body>
+  <a-scene>
+
+    <!-- MAIN MENU -->
+    <a-entity id="menu">
+      <a-text value="VR SHOOTER" position="0 2 -3" align="center" scale="2 2 2"></a-text>
+      <a-text value="by ForFitPie" position="0 1.5 -3" align="center"></a-text>
+
+      <a-box id="startBtn" class="clickable"
+        position="0 1 -3"
+        color="green"
+        depth="0.5"
+        height="0.5"
+        width="1.5">
+      </a-box>
+
+      <a-text value="START" position="0 1 -2.7" align="center"></a-text>
+    </a-entity>
+
+    <!-- PLAYER -->
+    <a-entity id="player" position="0 1.6 0">
+      <a-camera>
+        <!-- Cursor for clicking menu -->
+        <a-cursor raycaster="objects: .clickable" fuse="false"></a-cursor>
+      </a-camera>
+
+      <!-- LEFT HAND -->
+      <a-entity
+        hand-controls="hand: left"
+        laser-controls="hand: left"
+        raycaster="objects: .clickable">
+      </a-entity>
+
+      <!-- RIGHT HAND (GUN) -->
+      <a-entity id="gun"
+        hand-controls="hand: right"
+        laser-controls="hand: right"
+        raycaster="objects: .shootable, .clickable"
+        line="color: red">
+      </a-entity>
+    </a-entity>
+
+    <!-- ENVIRONMENT -->
+    <a-sky color="#222"></a-sky>
+    <a-plane rotation="-90 0 0" width="30" height="30" color="#555"></a-plane>
+
+    <!-- TARGETS -->
+    <a-sphere class="shootable" position="0 2 -5" radius="0.5" color="red"></a-sphere>
+    <a-sphere class="shootable" position="2 3 -6" radius="0.5" color="blue"></a-sphere>
+    <a-sphere class="shootable" position="-2 2 -4" radius="0.5" color="yellow"></a-sphere>
+
+  </a-scene>
+
+  <script>
+    const startBtn = document.querySelector("#startBtn");
+    const menu = document.querySelector("#menu");
+    const gun = document.querySelector("#gun");
+
+    // START BUTTON (now works)
+    startBtn.addEventListener("click", () => {
+      menu.setAttribute("visible", "false");
+    });
+
+    // SHOOTING (fixed targeting)
+    gun.addEventListener("triggerdown", () => {
+      const intersections = gun.components.raycaster.intersections;
+
+      if (intersections.length > 0) {
+        const hitEl = intersections[0].object.el;
+
+        if (hitEl.classList.contains("shootable")) {
+          hitEl.setAttribute("position", {
+            x: (Math.random() - 0.5) * 10,
+            y: 1 + Math.random() * 4,
+            z: -3 - Math.random() * 10
+          });
+
+          hitEl.setAttribute("color",
+            "#" + Math.floor(Math.random()*16777215).toString(16)
+          );
+        }
+      }
+    });
+  </script>
+</body>
+</html>
